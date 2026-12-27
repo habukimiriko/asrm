@@ -1,0 +1,68 @@
+package main
+
+import rl "vendor:raylib"
+
+Enemy_Type :: enum { Regular, Miniboss }
+
+Enemy_Stats :: struct {
+	mhp:  f32,
+	mspd:  f32,
+	pres: f32,
+	qres: f32,
+	color:  rl.Color,
+}
+
+ENEMY_STATS := [Enemy_Type]Enemy_Stats{
+	.Regular  = {mhp = 100, mspd = 30,  pres = 0, qres = 0, color = rl.WHITE},
+	.Miniboss = {mhp = 1000, mspd = 20,  pres = 0.2, qres = 0.2, color = rl.RED}
+}
+
+Enemy :: struct {
+	id:            u32,
+	hp: 		   f32,
+	spd: 		   f32,
+	type:          Enemy_Type,
+	pos, prev_pos: rl.Vector2,
+	next:          int, // next waypoint
+}
+
+spawn_enemy :: proc(w: ^World, type: Enemy_Type) {
+	w.next_enemy_id += 1
+	start := w.level.path[0]
+	append(&w.enemies, Enemy{
+		id = w.next_enemy_id,
+		hp = ENEMY_STATS[type].mhp,
+		spd = ENEMY_STATS[type].mspd,
+		type = type,
+		pos = start,
+		prev_pos = start,
+		next = 1,
+	})
+}
+
+update_enemies :: proc(w: ^World, dt: f32) {
+	#reverse for &e, i in w.enemies {
+		e.prev_pos = e.pos
+		to := w.level.path[e.next] - e.pos
+		dist := rl.Vector2Length(to)
+		step := ENEMY_STATS[e.type].mspd * dt
+		if dist > step {
+			e.pos += to / dist * step
+		} else {
+			e.pos = w.level.path[e.next]
+			e.next += 1
+		}
+
+		if e.hp <= 0 || e.next >= len(w.level.path) {
+			unordered_remove(&w.enemies, i)
+		}
+	}
+}
+
+draw_enemies :: proc(w: ^World, alpha: f32) {
+	for e in w.enemies {
+		stats := ENEMY_STATS[e.type]
+		pos := e.prev_pos + (e.pos - e.prev_pos) * alpha
+		rl.DrawCircleV(pos, 5, stats.color)
+	}
+}

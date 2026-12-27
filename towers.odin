@@ -1,0 +1,95 @@
+ package main
+
+import rl "vendor:raylib"
+
+PROJECTILE_SPEED :: f32(500)
+
+Tower_Type :: enum { Basic }
+
+Tower_Stats :: struct {
+	dmg: f32,
+	fr: f32,
+	color: rl.Color,
+}
+
+TOWER_STATS := [Tower_Type]Tower_Stats{
+	.Basic  = {dmg = 20, fr = 0.5, color = rl.BLUE}
+}
+
+// No position: tower i sits at level.slots[i]
+Tower :: struct {
+	type:      Tower_Type,
+	active: bool
+}
+
+Projectile :: struct {
+	slot:      int,
+	type:      Tower_Type,
+	pspd: f32,
+	target_id: u32,
+}
+
+place_tower :: proc(w: ^World, slot: int, type: Tower_Type) {
+	if slot < 0 || slot >= len(w.level.slots) || w.towers[slot].active do return
+	w.towers[slot] = {active = true, type = type}
+}
+
+update_towers :: proc(w: ^World, dt: f32) {
+	for &t, slot in w.towers {
+		stats := TOWER_STATS[t.type]
+		// Shoots the first enemy found in range
+		for e in w.enemies {
+			append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = e.id})
+			break
+		}
+	}
+}
+
+find_enemy :: proc(w: ^World, id: u32) -> ^Enemy {
+	for &e in w.enemies {
+		if e.id == id do return &e
+	}
+	return nil
+}
+
+projectile_pos :: proc(w: ^World, p: Projectile, target: rl.Vector2) -> rl.Vector2 {
+	start := w.level.slots[p.slot]
+	return start + rl.Vector2Normalize(target - start) * p.pspd,
+}
+
+update_projectiles :: proc(w: ^World, dt: f32) {
+	#reverse for &p, i in w.projectiles {
+		target := find_enemy(w, p.target_id)
+		if target == nil {
+			unordered_remove(&w.projectiles, i)
+			continue
+		}
+
+		p.pspd += PROJECTILE_SPEED * dt
+		if p.pspd < rl.Vector2Distance(w.level.slots[p.slot], target.pos) do continue
+
+		stats := TOWER_STATS[p.type]
+		target.hp -= stats.dmg
+		unordered_remove(&w.projectiles, i)
+	}
+}
+
+draw_towers :: proc(w: ^World) {
+	for slot, i in w.level.slots {
+		t := w.towers[i]
+		if !t.active {
+			rl.DrawCircleLinesV(slot, 16, rl.GRAY)
+			continue
+		}
+		stats := TOWER_STATS[t.type]
+		rl.DrawRectangleV(slot - {12, 12}, {24, 24}, stats.color)
+	}
+}
+
+draw_projectiles :: proc(w: ^World) {
+	for p in w.projectiles {
+		target := find_enemy(w, p.target_id)
+		if target == nil do continue
+		rl.DrawCircleV(projectile_pos(w, p, target.pos), 3, rl.WHITE)
+	}
+}
