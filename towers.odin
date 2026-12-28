@@ -7,18 +7,17 @@ PROJECTILE_SPEED :: f32(500)
 Tower_Type :: enum { Basic }
 
 // Closest is first, so it is the default when a tower type says nothing
-Targeting :: enum { Closest, First, Strongest }
+Targeting :: enum { Closest, First, Boss, Excluded }
 
 Tower_Stats :: struct {
 	dmg: f32,
 	fr: f32,
 	color: rl.Color,
-	range: f32,
 	targeting: Targeting,
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
-	.Basic  = {dmg = 20, fr = 0.5, color = rl.BLUE, range = 150}
+	.Basic  = {dmg = 20, fr = 0.5, color = rl.BLUE}
 }
 
 // No position: tower i sits at level.slots[i]
@@ -50,25 +49,22 @@ update_towers :: proc(w: ^World, dt: f32) {
 		if !found do continue
 
 		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id})
-		t.time_left = TOWER_STATS[t.type].fr // seconds between shots
+		t.time_left = TOWER_STATS[t.type].fr
 	}
 }
 
-// Every in-range enemy gets a score, and the highest wins
 find_target :: proc(w: ^World, from: rl.Vector2, stats: Tower_Stats) -> (id: u32, found: bool) {
 	best: f32
 	for e in w.enemies {
 		dist := rl.Vector2Distance(from, e.pos)
-		if dist > stats.range do continue
-
 		score: f32
 		switch stats.targeting {
 		case .Closest:   score = -dist
-		case .Strongest: score = e.hp
+		case .Boss: score = e.hp
 		case .First:     // furthest along the path
 			score = f32(e.next) * 10000 - rl.Vector2Distance(e.pos, w.level.path[e.next])
-		}
-
+		case .Excluded: break
+	}
 		if !found || score > best {
 			best, id, found = score, e.id, true
 		}

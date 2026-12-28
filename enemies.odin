@@ -1,5 +1,5 @@
 package main
-
+import "core:fmt"
 import rl "vendor:raylib"
 
 Enemy_Type :: enum { Regular, Miniboss }
@@ -61,8 +61,12 @@ update_enemies :: proc(w: ^World, dt: f32) {
 
 draw_enemies :: proc(w: ^World, alpha: f32) {
 	for e in w.enemies {
+		label := fmt.ctprintf("%.1f", e.hp)
+		text_width := rl.MeasureText(label, 20)
 		stats := ENEMY_STATS[e.type]
 		pos := e.prev_pos + (e.pos - e.prev_pos) * alpha
+		textx := i32(pos.x) - text_width / 2
 		rl.DrawCircleV(pos, 5, stats.color)
+		rl.DrawText(label, textx, i32(pos.y)-20, 20, rl.WHITE)
 	}
 }

@@ -22,9 +22,9 @@ UPGRADES := [Upgrade]Upgrade_Info{
 
 // Everything that survives between runs
 Player :: struct {
-	money:        [Currency]f64,
 	levels:       [Upgrade]int,
 	achievements: int,
+	unlocks: int,
 }
 
 upgrade_cost :: proc(p: ^Player, u: Upgrade) -> f64 {
@@ -35,17 +35,4 @@ upgrade_cost :: proc(p: ^Player, u: Upgrade) -> f64 {
 // Worked out from the level every time, never stored
 multiplier :: proc(p: ^Player, u: Upgrade) -> f64 {
 	return 1 + UPGRADES[u].per_level * f64(p.levels[u])
-}
-
-buy_upgrade :: proc(p: ^Player, u: Upgrade) -> bool {
-	cost := upgrade_cost(p, u)
-	c := UPGRADES[u].currency
-	if p.money[c] < cost do return false
-	p.money[c] -= cost
-	p.levels[u] += 1
-	return true
-}
-
-earn :: proc(p: ^Player, c: Currency, amount: f64) {
-	p.money[c] += amount * multiplier(p, .Gain)
 }

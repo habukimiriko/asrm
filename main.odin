@@ -1,5 +1,4 @@
 package main
-
 import rl "vendor:raylib"
 
 TICK :: f32(1.0 / 60.0)
