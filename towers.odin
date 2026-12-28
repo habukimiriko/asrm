@@ -19,7 +19,8 @@ TOWER_STATS := [Tower_Type]Tower_Stats{
 // No position: tower i sits at level.slots[i]
 Tower :: struct {
 	type:      Tower_Type,
-	active: bool
+	active: bool,
+	time_left: f32,
 }
 
 Projectile :: struct {
@@ -36,12 +37,12 @@ place_tower :: proc(w: ^World, slot: int, type: Tower_Type) {
 
 update_towers :: proc(w: ^World, dt: f32) {
 	for &t, slot in w.towers {
-		stats := TOWER_STATS[t.type]
-		// Shoots the first enemy found in range
-		for e in w.enemies {
-			append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = e.id})
-			break
-		}
+		if !t.active do continue
+		t.time_left = max(t.time_left - dt, 0)
+		if t.time_left > 0 || len(w.enemies) == 0 do continue
+
+		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = w.enemies[0].id})
+		t.time_left = TOWER_STATS[t.type].fr // seconds between shots
 	}
 }
 
