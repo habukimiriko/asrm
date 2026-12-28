@@ -4,12 +4,17 @@ import rl "vendor:raylib"
 
 PROJECTILE_SPEED :: f32(500)
 
-Tower_Type :: enum { Basic }
+// Add new basic towers and their transmutations here
+Tower_Type :: enum { Basic, Rapid, Heavy }
+
+TRANSMUTE_LEVEL :: 5
 
 // Closest is first, so it is the default when a tower type says nothing
 Targeting :: enum { Closest, First, Boss, Excluded }
 
 Tower_Stats :: struct {
+	family: Tower_Type, // a basic tower is its own family
+	cost: f64, // RS to build, or to transmute into
 	dmg: f32,
 	fr: f32,
 	color: rl.Color,
@@ -17,7 +22,9 @@ Tower_Stats :: struct {
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
-	.Basic  = {dmg = 20, fr = 0.5, color = rl.BLUE}
+	.Basic = {family = .Basic, cost = 50, dmg = 20, fr = 0.5, color = rl.BLUE},
+	.Rapid = {family = .Basic, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE},
+	.Heavy = {family = .Basic, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, targeting = .Boss},
 }
 
 // No position: tower i sits at level.slots[i]
@@ -25,7 +32,7 @@ Tower :: struct {
 	type:      Tower_Type,
 	active: bool,
 	time_left: f32,
-	owned:     bit_set[Node],
+	level:     int,
 }
 
 Projectile :: struct {
@@ -36,9 +43,10 @@ Projectile :: struct {
 	dmg:       f32, // fixed when fired
 }
 
-place_tower :: proc(w: ^World, slot: int, type: Tower_Type) {
+place_tower :: proc(w: ^World, money: ^Wallet, slot: int, type: Tower_Type) {
 	if slot < 0 || slot >= len(w.level.slots) || w.towers[slot].active do return
-	w.towers[slot] = {active = true, type = type}
+	if !spend(money, .RS, TOWER_STATS[type].cost) do return
+	w.towers[slot] = {active = true, type = type, level = 1}
 }
 
 update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
@@ -47,11 +55,11 @@ update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
 		t.time_left = max(t.time_left - dt, 0)
 		if t.time_left > 0 do continue
 
-		stats := tower_stats(t)
+		stats := tower_stats(t, p)
 		id, found := find_target(w, w.level.slots[slot], stats)
 		if !found do continue
 
-		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg * f32(multiplier(p, .Damage))})
+		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
 		t.time_left = stats.fr
 	}
 }
@@ -112,6 +120,7 @@ draw_towers :: proc(w: ^World) {
 		}
 		stats := TOWER_STATS[t.type]
 		rl.DrawRectangleV(slot - {12, 12}, {24, 24}, stats.color)
+		rl.DrawText(rl.TextFormat("%d", i32(t.level)), i32(slot.x) - 3, i32(slot.y) - 5, 10, rl.WHITE)
 	}
 }
 

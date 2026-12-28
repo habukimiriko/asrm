@@ -15,6 +15,7 @@ main :: proc() {
 	world: World
 	player: Player // kept between levels
 	money: Wallet
+	money[.RS] = 100 // enough to start building
 	ui: UI
 	accumulator, spawn_timer: f32
 
@@ -29,13 +30,11 @@ main :: proc() {
 		case .Playing:
 			if rl.IsKeyPressed(.ESCAPE) do screen = .Paused
 
-			// Click a circle to place a tower
+			// Click a circle to select it, anywhere else to deselect
 			if rl.IsMouseButtonPressed(.LEFT) && rl.GetMousePosition().x < panel_left(&ui) {
+				ui.selected = nil
 				for slot, i in world.level.slots {
-					if rl.Vector2Distance(rl.GetMousePosition(), slot) <= 16 {
-						place_tower(&world, i, .Basic)
-						ui.selected, ui.open = i, true
-					}
+					if rl.Vector2Distance(rl.GetMousePosition(), slot) <= 16 do ui.selected, ui.open = i, true
 				}
 			}
 

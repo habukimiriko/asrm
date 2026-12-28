@@ -25,6 +25,7 @@ Player :: struct {
 	levels:       [Upgrade]int,
 	achievements: int,
 	unlocks: int,
+	pp:           [Tower_Type]bit_set[Node], // tree, indexed by family
 }
 
 upgrade_cost :: proc(p: ^Player, u: Upgrade) -> f64 {
