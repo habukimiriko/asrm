@@ -36,3 +36,18 @@ upgrade_cost :: proc(p: ^Player, u: Upgrade) -> f64 {
 multiplier :: proc(p: ^Player, u: Upgrade) -> f64 {
 	return 1 + UPGRADES[u].per_level * f64(p.levels[u])
 }
+
+// Indexed by currency, owned by main
+Wallet :: [Currency]f64
+
+earn :: proc(money: ^Wallet, p: ^Player, c: Currency, amount: f64) {
+	money[c] += amount * multiplier(p, .Gain)
+}
+
+buy_upgrade :: proc(money: ^Wallet, p: ^Player, u: Upgrade) {
+	cost := upgrade_cost(p, u)
+	c := UPGRADES[u].currency
+	if money[c] < cost do return
+	money[c] -= cost
+	p.levels[u] += 1
+}

@@ -3,18 +3,24 @@ import rl "vendor:raylib"
 
 TICK :: f32(1.0 / 60.0)
 SPAWN_INTERVAL :: f32(1.5)
+RS_PER_SECOND :: 1.0
 
 main :: proc() {
-	rl.SetConfigFlags({.VSYNC_HINT})
-	rl.InitWindow(800, 450, "ASRM")
+	rl.SetConfigFlags({.VSYNC_HINT, .WINDOW_RESIZABLE})
+	rl.InitWindow(1280, 720, "ASRM")
 	defer rl.CloseWindow()
 	rl.SetExitKey(.KEY_NULL) // so Esc doesn't quit the game
 
 	screen := Screen.Menu
 	world: World
+	player: Player // kept between levels
+	money: Wallet
+	ui: UI
 	accumulator, spawn_timer: f32
 
 	for !rl.WindowShouldClose() {
+		free_all(context.temp_allocator) // text made for the last frame
+		camera := canvas()
 		switch screen {
 		case .Menu:
 		case .Paused:
@@ -24,9 +30,12 @@ main :: proc() {
 			if rl.IsKeyPressed(.ESCAPE) do screen = .Paused
 
 			// Click a circle to place a tower
-			if rl.IsMouseButtonPressed(.LEFT) {
+			if rl.IsMouseButtonPressed(.LEFT) && rl.GetMousePosition().x < panel_left(&ui) {
 				for slot, i in world.level.slots {
-					if rl.Vector2Distance(rl.GetMousePosition(), slot) <= 16 do place_tower(&world, i, .Basic)
+					if rl.Vector2Distance(rl.GetMousePosition(), slot) <= 16 {
+						place_tower(&world, i, .Basic)
+						ui.selected, ui.open = i, true
+					}
 				}
 			}
 
@@ -38,8 +47,9 @@ main :: proc() {
 					spawn_enemy(&world, .Regular)
 					spawn_timer += SPAWN_INTERVAL
 				}
-				update_enemies(&world, TICK)
-				update_towers(&world, TICK)
+				earn(&money, &player, .RS, RS_PER_SECOND * f64(TICK))
+				update_enemies(&world, &player, &money, TICK)
+				update_towers(&world, &player, TICK)
 				update_projectiles(&world, TICK)
 				accumulator -= TICK
 			}
@@ -47,9 +57,11 @@ main :: proc() {
 
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.BLACK)
+		rl.BeginMode2D(camera)
 		if screen == .Menu {
 			if level := draw_menu(); level != nil {
 				start_level(&world, level)
+				ui = {}
 				accumulator, spawn_timer = 0, 0
 				screen = .Playing
 			}
@@ -60,8 +72,11 @@ main :: proc() {
 			draw_towers(&world)
 			draw_enemies(&world, accumulator / TICK)
 			draw_projectiles(&world)
+			rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 30, 20, rl.RAYWHITE)
+			draw_panel(&ui, &world, &player, &money)
 			if screen == .Paused do rl.DrawText("Paused. Esc: resume, M: menu", 10, 10, 20, rl.RAYWHITE)
 		}
+		rl.EndMode2D()
 		rl.EndDrawing()
 	}
 }

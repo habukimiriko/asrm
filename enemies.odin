@@ -40,7 +40,7 @@ spawn_enemy :: proc(w: ^World, type: Enemy_Type) {
 	})
 }
 
-update_enemies :: proc(w: ^World, dt: f32) {
+update_enemies :: proc(w: ^World, p: ^Player, money: ^Wallet, dt: f32) {
 	#reverse for &e, i in w.enemies {
 		e.prev_pos = e.pos
 		to := w.level.path[e.next] - e.pos
@@ -53,6 +53,7 @@ update_enemies :: proc(w: ^World, dt: f32) {
 			e.next += 1
 		}
 
+		if e.hp <= 0 do earn(money, p, .PP, 1)
 		if e.hp <= 0 || e.next >= len(w.level.path) {
 			unordered_remove(&w.enemies, i)
 		}

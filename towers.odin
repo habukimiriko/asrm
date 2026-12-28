@@ -25,6 +25,7 @@ Tower :: struct {
 	type:      Tower_Type,
 	active: bool,
 	time_left: f32,
+	owned:     bit_set[Node],
 }
 
 Projectile :: struct {
@@ -32,6 +33,7 @@ Projectile :: struct {
 	type:      Tower_Type,
 	pspd: f32,
 	target_id: u32,
+	dmg:       f32, // fixed when fired
 }
 
 place_tower :: proc(w: ^World, slot: int, type: Tower_Type) {
@@ -39,17 +41,18 @@ place_tower :: proc(w: ^World, slot: int, type: Tower_Type) {
 	w.towers[slot] = {active = true, type = type}
 }
 
-update_towers :: proc(w: ^World, dt: f32) {
+update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
 	for &t, slot in w.towers {
 		if !t.active do continue
 		t.time_left = max(t.time_left - dt, 0)
 		if t.time_left > 0 do continue
 
-		id, found := find_target(w, w.level.slots[slot], TOWER_STATS[t.type])
+		stats := tower_stats(t)
+		id, found := find_target(w, w.level.slots[slot], stats)
 		if !found do continue
 
-		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id})
-		t.time_left = TOWER_STATS[t.type].fr
+		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg * f32(multiplier(p, .Damage))})
+		t.time_left = stats.fr
 	}
 }
 
@@ -63,7 +66,7 @@ find_target :: proc(w: ^World, from: rl.Vector2, stats: Tower_Stats) -> (id: u32
 		case .Boss: score = e.hp
 		case .First:     // furthest along the path
 			score = f32(e.next) * 10000 - rl.Vector2Distance(e.pos, w.level.path[e.next])
-		case .Excluded: break
+		case .Excluded: continue
 	}
 		if !found || score > best {
 			best, id, found = score, e.id, true
@@ -95,8 +98,7 @@ update_projectiles :: proc(w: ^World, dt: f32) {
 		p.pspd += PROJECTILE_SPEED * dt
 		if p.pspd < rl.Vector2Distance(w.level.slots[p.slot], target.pos) do continue
 
-		stats := TOWER_STATS[p.type]
-		target.hp -= stats.dmg
+		target.hp -= p.dmg
 		unordered_remove(&w.projectiles, i)
 	}
 }
