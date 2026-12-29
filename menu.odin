@@ -13,13 +13,32 @@ button :: proc(rect: rl.Rectangle, label: cstring) -> bool {
 	return hover && rl.IsMouseButtonPressed(.LEFT)
 }
 
+// A menu entry. Disabled ones are dimmed and can't be clicked
+menu_button :: proc(row: int, label: cstring, enabled := true) -> bool {
+	rect := rl.Rectangle{300, 130 + f32(row) * 50, 200, 40}
+	if enabled do return button(rect, label)
+	rl.DrawRectangleRec(rect, {35, 35, 35, 255})
+	rl.DrawText(label, i32(rect.x) + 12, i32(rect.y) + 10, 20, rl.GRAY)
+	return false
+}
+
+// The home screen. Returns true if the player chose to quit
+draw_home :: proc(screen: ^Screen) -> (quit: bool) {
+	rl.DrawText("ASRM", 300, 50, 60, rl.RAYWHITE)
+	if menu_button(0, "Level Select") do screen^ = .Level_Select
+	menu_button(1, "Achievements", false)
+	menu_button(2, "Collection", false)
+	menu_button(3, "Settings", false)
+	return menu_button(4, "Quit Game")
+}
+
 // Returns the level that was clicked, or nil
-draw_menu :: proc() -> (chosen: ^Map) {
-	rl.DrawText("ASRM", 300, 60, 60, rl.RAYWHITE)
+draw_level_select :: proc(screen: ^Screen) -> (chosen: ^Map) {
+	rl.DrawText("Level Select", 300, 60, 30, rl.RAYWHITE)
 	for level, i in LEVELS {
-		rect := rl.Rectangle{300, 160 + f32(i) * 50, 200, 40}
-		if button(rect, rl.TextFormat("Level %d", i32(i) + 1)) do chosen = level
+		if menu_button(i, rl.TextFormat("Level %d", i32(i) + 1)) do chosen = level
 	}
+	if button({20, 390, 100, 40}, "Back") || rl.IsKeyPressed(.ESCAPE) do screen^ = .Menu
 	return
 }
 

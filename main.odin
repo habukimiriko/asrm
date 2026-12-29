@@ -2,7 +2,6 @@ package main
 import rl "vendor:raylib"
 
 TICK :: f32(1.0 / 60.0)
-SPAWN_INTERVAL :: f32(1.5)
 RS_PER_SECOND :: 1.0
 
 main :: proc() {
@@ -15,15 +14,15 @@ main :: proc() {
 	world: World
 	player: Player // kept between levels
 	money: Wallet
-	money[.RS] = 100 // enough to start building
 	ui: UI
-	accumulator, spawn_timer: f32
+	accumulator: f32
+	quit: bool
 
-	for !rl.WindowShouldClose() {
+	for !rl.WindowShouldClose() && !quit {
 		free_all(context.temp_allocator) // text made for the last frame
 		camera := canvas()
 		switch screen {
-		case .Menu:
+		case .Menu, .Level_Select:
 		case .Paused:
 			if rl.IsKeyPressed(.ESCAPE) do screen = .Playing
 			if rl.IsKeyPressed(.M) do screen = .Menu
@@ -52,14 +51,17 @@ main :: proc() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.BLACK)
 		rl.BeginMode2D(camera)
-		if screen == .Menu {
-			if level := draw_menu(); level != nil {
+		switch screen {
+		case .Menu:
+			quit = draw_home(&screen)
+		case .Level_Select:
+			if level := draw_level_select(&screen); level != nil {
 				start_level(&world, &money, &player, level)
 				ui = {}
-				accumulator, spawn_timer = 0, 0
+				accumulator = 0
 				screen = .Playing
 			}
-		} else {
+		case .Playing, .Paused:
 			for i in 1 ..< len(world.level.path) {
 				rl.DrawLineEx(world.level.path[i - 1], world.level.path[i], 4, rl.DARKGRAY)
 			}
