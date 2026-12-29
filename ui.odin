@@ -9,10 +9,13 @@ HEIGHT :: 450
 PANEL_W :: 300
 TAB_W :: 24
 
+Tab :: enum { PP, Transmute }
+
 UI :: struct {
 	open:     bool,
 	slide:    f32,        // 0 = hidden, 1 = fully out
 	selected: Maybe(int), // tower slot
+	tab:      Tab,
 }
 
 canvas :: proc() -> rl.Camera2D {
@@ -45,7 +48,7 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	if ui.slide == 0 do return
 
 	left := x + TAB_W + 8
-	rl.DrawText(fmt.ctprintf("RS %.0f   PP %.0f", money[.RS], money[.PP]), i32(left), 10, 20, rl.RAYWHITE)
+	rl.DrawText(fmt.ctprintf("RS %.0f  PP %.0f  TP %.0f", money[.RS], money[.PP], money[.TP]), i32(left), 10, 20, rl.RAYWHITE)
 
 	slot, sel := ui.selected.?
 	if !sel do return
@@ -55,7 +58,7 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 		// Blank spot: every basic tower is listed automatically
 		y: f32 = 40
 		for stats, type in TOWER_STATS {
-			if stats.family != type do continue
+			if stats.from != type do continue
 			if small_button({left, y, 255, 28}, fmt.ctprintf("Build %v: %.0f RS", type, stats.cost)) {
 				place_tower(w, money, slot, type)
 			}
@@ -67,45 +70,71 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	if small_button({left, 40, 255, 28}, fmt.ctprintf("%v Level %d -> %d: %.0f RS", t.type, t.level, t.level+1, level_cost(t^))) {
 		level_up(money, t)
 	}
-	family := TOWER_STATS[t.type].family
-	if t.type == family {
-		y: f32 = 72
-		for stats, type in TOWER_STATS {
-			if stats.family != family || type == family do continue
-			label := fmt.ctprintf("Transmute %v: %.0f TP (Requires Level %d)", type, stats.tpcost, stats.tplevel)
-			if small_button({left, y, 255, 28}, label) do transmute_tower(money, t, type)
-			y += 32
-		}
+	if small_button({left, 74, 125, 28}, "PP tree", ui.tab == .PP ? rl.DARKBLUE : rl.DARKGRAY) do ui.tab = .PP
+	if small_button({left + 130, 74, 125, 28}, "Transmute", ui.tab == .Transmute ? rl.DARKBLUE : rl.DARKGRAY) do ui.tab = .Transmute
+
+	center := rl.Vector2{x + TAB_W + 136, 275}
+	switch ui.tab {
+	case .PP:        draw_pp_tree(p, money, t.type, center)
+	case .Transmute: draw_transmute_tree(money, t, center)
 	}
-	draw_tree(p, money, family, {left, 160})
 }
 
-node_rect :: proc(n: Node, origin: rl.Vector2) -> rl.Rectangle {
-	return {origin.x + f32(NODES[n].col) * 135, origin.y + f32(NODES[n].row) * 60, 120, 28}
+// ---- The cross-shaped tree, shared by PP and transmutation ----
+
+BOX :: rl.Vector2{72, 44}
+DIR_VEC := [Dir]rl.Vector2{.Up = {0, -1}, .Right = {1, 0}, .Down = {0, 1}, .Left = {-1, 0}}
+
+tree_box :: proc(center: rl.Vector2, title, detail: cstring, color: rl.Color) -> bool {
+	rect := rl.Rectangle{center.x - BOX.x / 2, center.y - BOX.y / 2, BOX.x, BOX.y}
+	hover := rl.CheckCollisionPointRec(rl.GetMousePosition(), rect)
+	rl.DrawRectangleRec(rect, color)
+	if hover do rl.DrawRectangleLinesEx(rect, 1, rl.RAYWHITE)
+	rl.DrawText(title, i32(center.x) - rl.MeasureText(title, 10) / 2, i32(center.y) - 14, 10, rl.RAYWHITE)
+	rl.DrawText(detail, i32(center.x) - rl.MeasureText(detail, 10) / 2, i32(center.y) + 4, 10, rl.LIGHTGRAY)
+	return hover && rl.IsMouseButtonPressed(.LEFT)
 }
 
-draw_tree :: proc(p: ^Player, money: ^Wallet, family: Tower_Type, origin: rl.Vector2) {
-	rl.DrawText(fmt.ctprintf("%v family tree (PP)", family), i32(origin.x), i32(origin.y) - 20, 10, rl.GRAY)
-	// Lines go first so the boxes sit on top
-	for info, n in NODES {
-		parent, has_parent := info.requires.?
-		if info.family != family || !has_parent do continue
-		a, b := node_rect(parent, origin), node_rect(n, origin)
-		rl.DrawLineEx({a.x + 60, a.y + 28}, {b.x + 60, b.y}, 2, rl.GRAY)
-	}
+// A box on one side of the centre, with an arrow pointing to it
+tree_choice :: proc(center: rl.Vector2, dir: Dir, title, detail: cstring, ready: bool) -> bool {
+	d := DIR_VEC[dir]
+	sideways := dir == .Left || dir == .Right
+	half: f32 = sideways ? BOX.x / 2 : BOX.y / 2
+	pos := center + d * (sideways ? 100 : 95)
 
-	owned := p.pp[family]
+	from, tip := center + d * half, pos - d * half
+	wing := rl.Vector2{d.y, -d.x} * 5
+	rl.DrawLineEx(from, tip - d * 7, 2, rl.GRAY)
+	rl.DrawTriangle(tip, tip - d * 8 + wing, tip - d * 8 - wing, rl.GRAY)
+
+	return tree_box(pos, title, detail, ready ? rl.DARKGREEN : rl.DARKGRAY)
+}
+
+draw_pp_tree :: proc(p: ^Player, money: ^Wallet, type: Tower_Type, center: rl.Vector2) {
+	name := fmt.ctprintf("%v", type)
+	if at, ok := p.pp_at[type].?; ok do name = NODES[at].name
+	tree_box(center, name, fmt.ctprintf("all %v", type), rl.DARKBLUE)
+
 	for info, n in NODES {
-		if info.family != family do continue
-		color := rl.Color{45, 45, 45, 255} // locked
-		label := fmt.ctprintf("%s: %.0f", info.name, info.cost)
-		if n in owned {
-			color, label = rl.DARKGREEN, info.name
-		} else if excluded(owned, n) {
-			color, label = rl.MAROON, info.name
-		} else if can_take(owned, n) {
-			color = rl.DARKBLUE
+		if !is_choice(p, type, n) do continue
+		if tree_choice(center, info.dir, info.name, fmt.ctprintf("%.0f PP", info.cost), money[.PP] >= info.cost) {
+			buy_node(money, p, n)
+			return // the centre has changed, so redraw next frame
 		}
-		if small_button(node_rect(n, origin), label, color) do buy_node(money, p, n)
+	}
+}
+
+draw_transmute_tree :: proc(money: ^Wallet, t: ^Tower, center: rl.Vector2) {
+	current := t.type
+	tree_box(center, fmt.ctprintf("%v", current), fmt.ctprintf("level %d", t.level), rl.DARKBLUE)
+
+	for stats, type in TOWER_STATS {
+		if stats.from != current || type == current do continue
+		detail := fmt.ctprintf("%.0f TP, lv %d", stats.tpcost, stats.tplevel)
+		ready := money[.TP] >= stats.tpcost && t.level >= stats.tplevel
+		if tree_choice(center, stats.dir, fmt.ctprintf("%v", type), detail, ready) {
+			transmute_tower(money, t, type)
+			return
+		}
 	}
 }

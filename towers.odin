@@ -5,13 +5,17 @@ import rl "vendor:raylib"
 PROJECTILE_SPEED :: f32(500)
 
 // Add new basic towers and their transmutations here
-Tower_Type :: enum { Basic, Rapid, Sniper }
+Tower_Type :: enum { Basic, Rapid, Sniper, Gatling }
+
+// Where a choice sits around the centre of a tree
+Dir :: enum { Up, Right, Down, Left }
 
 // Closest is first, so it is the default when a tower type says nothing
 Targeting :: enum { Closest, First, Boss, Excluded }
 
 Tower_Stats :: struct {
-	family: Tower_Type, // a basic tower is its own family
+	from: Tower_Type, // transmutes from this; a basic tower names itself
+	dir: Dir,         // side of its parent it appears on
 	cost: f64, // Resource Cost
 	dmg: f32,
 	fr: f32,
@@ -22,9 +26,10 @@ Tower_Stats :: struct {
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
-	.Basic = {family = .Basic, cost = 50, dmg = 20, fr = 0.5, color = rl.BLUE},
-	.Rapid = {family = .Basic, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE, tpcost = 1, tplevel = 5},
-	.Sniper = {family = .Basic, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, tpcost = 1, tplevel = 5, targeting = .Boss},
+	.Basic = {from = .Basic, cost = 50, dmg = 20, fr = 0.5, color = rl.BLUE},
+	.Rapid = {from = .Basic, dir = .Left, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE, tpcost = 1, tplevel = 5},
+	.Sniper = {from = .Basic, dir = .Right, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, tpcost = 1, tplevel = 5, targeting = .Boss},
+	.Gatling = {from = .Rapid, dir = .Up, cost = 100, dmg = 10, fr = 0.1, color = rl.GOLD, tpcost = 1, tplevel = 10},
 }
 
 // No position: tower i sits at level.slots[i]
