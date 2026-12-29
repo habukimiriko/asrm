@@ -36,8 +36,8 @@ spawn_enemy :: proc(w: ^World, type: Enemy_Type, wavemulthp, wavemultspd: f32) {
 	start := w.level.path[0]
 	append(&w.enemies, Enemy{
 		id = w.next_enemy_id,
-		hp = ENEMY_STATS[type].mhp,
-		spd = ENEMY_STATS[type].mspd,
+		hp = ENEMY_STATS[type].mhp * wavemulthp,
+		spd = ENEMY_STATS[type].mspd * wavemultspd,
 		type = type,
 		pos = start,
 		prev_pos = start,
@@ -58,11 +58,12 @@ update_enemies :: proc(w: ^World, p: ^Player, money: ^Wallet, dt: f32) {
 			e.next += 1
 		}
 
-		if e.hp <= 0 do earn(money, p, .PP, 1)
-		if e.hp <= 0 {
+		if e.hp <= 0.5 do earn(money, p, .PP, 1)
+		if e.hp <= 0.5 {
+			if e.type == .Miniboss do earn(money, p, .PP, 4)
 			if e.type == .Boss do earn(money, p, .TP, 1)
 		}
-		if e.hp <= 0 || e.next >= len(w.level.path) {
+		if e.hp <= 0.5 || e.next >= len(w.level.path) {
 			unordered_remove(&w.enemies, i)
 		}
 	}

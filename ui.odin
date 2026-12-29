@@ -80,8 +80,6 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	}
 }
 
-// ---- The cross-shaped tree, shared by PP and transmutation ----
-
 BOX :: rl.Vector2{72, 44}
 DIR_VEC := [Dir]rl.Vector2{.Up = {0, -1}, .Right = {1, 0}, .Down = {0, 1}, .Left = {-1, 0}}
 
@@ -113,24 +111,24 @@ tree_choice :: proc(center: rl.Vector2, dir: Dir, title, detail: cstring, ready:
 draw_pp_tree :: proc(p: ^Player, money: ^Wallet, type: Tower_Type, center: rl.Vector2) {
 	name := fmt.ctprintf("%v", type)
 	if at, ok := p.pp_at[type].?; ok do name = NODES[at].name
-	tree_box(center, name, fmt.ctprintf("all %v", type), rl.DARKBLUE)
+	tree_box(center, name, fmt.ctprintf("%v", type), rl.DARKBLUE)
 
 	for info, n in NODES {
 		if !is_choice(p, type, n) do continue
 		if tree_choice(center, info.dir, info.name, fmt.ctprintf("%.0f PP", info.cost), money[.PP] >= info.cost) {
 			buy_node(money, p, n)
-			return // the centre has changed, so redraw next frame
+			return // Redraws Next Frame
 		}
 	}
 }
 
 draw_transmute_tree :: proc(money: ^Wallet, t: ^Tower, center: rl.Vector2) {
 	current := t.type
-	tree_box(center, fmt.ctprintf("%v", current), fmt.ctprintf("level %d", t.level), rl.DARKBLUE)
+	tree_box(center, fmt.ctprintf("%v", current), fmt.ctprintf("Level %d", t.level), rl.DARKBLUE)
 
 	for stats, type in TOWER_STATS {
 		if stats.from != current || type == current do continue
-		detail := fmt.ctprintf("%.0f TP, lv %d", stats.tpcost, stats.tplevel)
+		detail := fmt.ctprintf("%.0f TP, Req. LV %d", stats.tpcost, stats.tplevel)
 		ready := money[.TP] >= stats.tpcost && t.level >= stats.tplevel
 		if tree_choice(center, stats.dir, fmt.ctprintf("%v", type), detail, ready) {
 			transmute_tower(money, t, type)

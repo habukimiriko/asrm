@@ -30,6 +30,6 @@ start_level :: proc(w: ^World, money: ^Wallet, p: ^Player, level: ^Map) {
 	delete(w.generated)
 	money ^ = {}
 	money[.RS] = 100
-	p.pp = {}
+	p.pp_at = {}
 	w^ = {level = level}
 }

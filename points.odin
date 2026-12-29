@@ -10,7 +10,7 @@ Currency :: enum { RS, AP, PP, TP, FP }
 Player :: struct {
 	achievements: int,
 	unlocks: int,
-	pp:           [Tower_Type]bit_set[Node], // tree, indexed by family
+	pp_at:           [Tower_Type]Maybe(Node), // tree, indexed by family
 }
 
 // Indexed by currency, owned by main
