@@ -2,7 +2,6 @@ package main
 
 import "core:math"
 
-// ---- RS: per tower, reset with the level ----
 
 level_cost :: proc(t: Tower) -> f64 {
 	return 20 * math.pow(f64(1.4), f64(t.level - 1))
@@ -18,7 +17,6 @@ level_up :: proc(money: ^Wallet, t: ^Tower) {
 	if spend(money, .RS, level_cost(t^)) do t.level += 1
 }
 
-// A transmutation replaces the type, so a tower can only ever have one
 transmute_tower :: proc(money: ^Wallet, t: ^Tower, to: Tower_Type) {
 	stats := TOWER_STATS[to]
 	if to == t.type || stats.from != t.type do return
@@ -27,32 +25,37 @@ transmute_tower :: proc(money: ^Wallet, t: ^Tower, to: Tower_Type) {
 	if spend(money, .TP, stats.tpcost) do t.type = to
 }
 
-// ---- PP: one tree per tower type, one path through it ----
-// Up to four nodes can follow each node, one per Dir
-
 Node :: enum {
-	Basic_Power, Basic_Haste, Basic_Veteran, Basic_Cannon,
-	Rapid_Spin, Rapid_Overdrive,
-	Sniper_Caliber,
+	BA_DMG1, BA_DMG2, BA_DMG3, BA_DMG4, BA_CR1, BA_CR2, BA_CR3, BA_DS, BA_FR1, BA_TS, BA_FR2, BA_QS, BA_FR3, BA_FR4,
+	SN_DMG1
 }
 
 Node_Info :: struct {
 	tower:     Tower_Type,
-	name:      cstring,     // keep it short, the boxes are small
-	cost:      f64,         // in PP
-	after:     Maybe(Node), // leave out for the first ring
+	name:      cstring,
+	cost:      f64,         // In PP
+	after:     Maybe(Node),
 	dir:       Dir,
 	dmg, rate: f32,         // 0.5 means x1.5
+	m: i32
 }
 
-NODES := [Node]Node_Info{
-	.Basic_Power     = {tower = .Basic, name = "Power", cost = 5, dir = .Left, dmg = 0.5},
-	.Basic_Haste     = {tower = .Basic, name = "Haste", cost = 5, dir = .Right, rate = 0.5},
-	.Basic_Veteran   = {tower = .Basic, name = "Veteran", cost = 15, after = .Basic_Power, dir = .Up},
-	.Basic_Cannon    = {tower = .Basic, name = "Cannon", cost = 15, after = .Basic_Power, dir = .Down, dmg = 1},
-	.Rapid_Spin      = {tower = .Rapid, name = "Spin up", cost = 8, dir = .Up, rate = 0.3},
-	.Rapid_Overdrive = {tower = .Rapid, name = "Overdrive", cost = 20, after = .Rapid_Spin, dir = .Up},
-	.Sniper_Caliber  = {tower = .Sniper, name = "Caliber", cost = 8, dir = .Up, dmg = 0.5},
+NODES := #partial[Node]Node_Info{
+	.BA_DMG1    = {tower = .Basic, name = "Damage I", cost = 10, dir = .Left, dmg = 0.5},
+	.BA_DMG2    = {tower = .Basic, name = "Damage II", after = .BA_DMG1 , cost = 25, dir = .Left, dmg = 0.5},
+	.BA_DMG3    = {tower = .Basic, name = "Damage III", after = .BA_DMG2 , cost = 50, dir = .Left, dmg = 0.5},
+	.BA_DMG4    = {tower = .Basic, name = "Damage IV", after = .BA_DMG3 , cost = 75, dir = .Left, dmg = 0.5},
+	.BA_CR1     = {tower = .Basic, name = "Crit Rate I", after = .BA_DMG1 , cost = 10, dir = .Up},
+	.BA_CR2     = {tower = .Basic, name = "Crit Rate II", after = .BA_CR1 , cost = 25, dir = .Up},
+	.BA_CR3     = {tower = .Basic, name = "Crit Rate III", after = .BA_CR2 , cost = 50, dir = .Up},
+	.BA_DS      = {tower = .Basic, name = "Double Shot" , cost = 25, dir = .Right, m = 2},
+	.BA_TS      = {tower = .Basic, name = "Triple Shot", after = .BA_DS , cost = 75, dir = .Right, m = 3},
+	.BA_QS      = {tower = .Basic, name = "Quadriple Shot", after = .BA_TS , cost = 125, dir = .Right, m = 4},
+	.BA_FR1     = {tower = .Basic, name = "Fire Rate I" , cost = 20, dir = .Down, rate = 0.25},
+	.BA_FR2     = {tower = .Basic, name = "Fire Rate II", after = .BA_FR1 , cost = 40, dir = .Down, rate = 0.25},
+	.BA_FR3     = {tower = .Basic, name = "Fire Rate III", after = .BA_FR2 , cost = 80, dir = .Down, rate = 0.25},
+	.BA_FR4     = {tower = .Basic, name = "Fire Rate IV", after = .BA_FR3 , cost = 160, dir = .Down, rate = 0.25},
+
 }
 
 // Can this node be picked right now?
@@ -78,6 +81,7 @@ tower_stats :: proc(t: Tower, p: ^Player) -> Tower_Stats {
 		n := at.?
 		s.dmg *= 1 + NODES[n].dmg
 		s.fr /= 1 + NODES[n].rate
+		s.ms = max(s.ms, NODES[n].m)
 		special_buff(t, n, &s)
 		at = NODES[n].after
 	}
@@ -87,7 +91,7 @@ tower_stats :: proc(t: Tower, p: ^Player) -> Tower_Stats {
 // For effects that need conditions rather than a plain number
 special_buff :: proc(t: Tower, n: Node, s: ^Tower_Stats) {
 	#partial switch n {
-	case .Basic_Veteran:   s.dmg *= 1 + 0.05 * f32(t.level)
-	case .Rapid_Overdrive: s.fr /= 1.3
+//	case .Basic_Veteran:   s.dmg *= 1 + 0.05 * f32(t.level)
+//	case .Rapid_Overdrive: s.fr /= 1.3
 	}
 }

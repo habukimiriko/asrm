@@ -3,7 +3,7 @@ package main
 import rl "vendor:raylib"
 
 // Add new maps here and they show up in the menu
-LEVELS := [?]^Map{&BASIC_LEVEL_1}
+LEVELS := [?]^Map{&BASIC_LEVEL_1, &TEST_LEVEL}
 
 // Draws a button and reports whether it was clicked this frame
 button :: proc(rect: rl.Rectangle, label: cstring) -> bool {
@@ -51,4 +51,10 @@ start_level :: proc(w: ^World, money: ^Wallet, p: ^Player, level: ^Map) {
 	money[.RS] = 100
 	p.pp_at = {}
 	w^ = {level = level}
+	if w.level.mapid == "test" {
+	money[.RS] = 1000000
+	money[.PP] = 1000000
+	money[.TP] = 1000000
+	money[.FP] = 1000000
+	}
 }

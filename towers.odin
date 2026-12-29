@@ -1,5 +1,6 @@
- package main
-
+package main
+import "core:time"
+import "core:fmt"
 import rl "vendor:raylib"
 
 PROJECTILE_SPEED :: f32(500)
@@ -22,14 +23,15 @@ Tower_Stats :: struct {
 	color: rl.Color,
 	targeting: Targeting,
 	tpcost: f64, // Transmute Cost
-	tplevel: int // Transmute Level
+	tplevel: int, // Transmute Level
+	ms: i32
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
-	.Basic = {from = .Basic, cost = 50, dmg = 20, fr = 0.5, color = rl.BLUE},
-	.Rapid = {from = .Basic, dir = .Left, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE, tpcost = 1, tplevel = 5},
-	.Sniper = {from = .Basic, dir = .Right, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, tpcost = 1, tplevel = 5, targeting = .Boss},
-	.Gatling = {from = .Rapid, dir = .Up, cost = 100, dmg = 10, fr = 0.1, color = rl.GOLD, tpcost = 1, tplevel = 10},
+	.Basic = {from = .Basic, cost = 50, dmg = 20, fr = 0.5, ms = 1, color = rl.BLUE},
+	.Rapid = {from = .Basic, dir = .Left, cost = 100, dmg = 12, fr = 0.2, ms = 1, color = rl.SKYBLUE, tpcost = 1, tplevel = 5},
+	.Sniper = {from = .Basic, dir = .Right, cost = 100, dmg = 80, fr = 1.5, ms = 1, color = rl.DARKBLUE, tpcost = 1, tplevel = 5, targeting = .Boss},
+	.Gatling = {from = .Rapid, dir = .Up, cost = 100, dmg = 10, fr = 0.1, ms = 1, color = rl.GOLD, tpcost = 1, tplevel = 10},
 }
 
 // No position: tower i sits at level.slots[i]
@@ -38,6 +40,7 @@ Tower :: struct {
 	active: bool,
 	time_left: f32,
 	level:     int,
+	burst_left: i32,
 }
 
 Projectile :: struct {
@@ -57,14 +60,26 @@ place_tower :: proc(w: ^World, money: ^Wallet, slot: int, type: Tower_Type) {
 update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
 	for &t, slot in w.towers {
 		if !t.active do continue
+		if t.burst_left > 0 {
+			stats := tower_stats(t, p)
+			id, found := find_target(w, w.level.slots[slot], stats)
+			if found {
+				append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
+		}
+		t.burst_left -= 1
+		fmt.println("Current bl:", t.burst_left )
+		continue
+	}
+
 		t.time_left = max(t.time_left - dt, 0)
 		if t.time_left > 0 do continue
 
 		stats := tower_stats(t, p)
 		id, found := find_target(w, w.level.slots[slot], stats)
 		if !found do continue
-
 		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
+		t.burst_left = max(stats.ms - 1, 0)
+		fmt.println("Current ms:", stats.ms )
 		t.time_left = stats.fr
 	}
 }

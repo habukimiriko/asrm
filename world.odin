@@ -18,6 +18,14 @@ BASIC_LEVEL_1 := Map{
 	pool = DUMMY_POOL
 }
 
+TEST_LEVEL := Map{
+	mapid = "test",
+	wave = B01_W,
+	path  = {{0, 100}, {300, 100}, {300, 350}, {800, 350}},
+	slots = {{200, 180}, {400, 270}, {600, 270}, {450, 100}, {150, 350}},
+	pool = DUMMY_POOL
+}
+
 World :: struct {
 	level:         ^Map,
 	wave:          WaveState,

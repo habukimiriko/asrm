@@ -2,7 +2,7 @@ package main
 
 import "core:math"
 
-Screen :: enum { Menu, Playing, Paused }
+Screen :: enum { Menu, Level_Select, Playing, Paused }
 
 Currency :: enum { RS, AP, PP, TP, FP }
 
