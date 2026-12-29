@@ -47,17 +47,8 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	left := x + TAB_W + 8
 	rl.DrawText(fmt.ctprintf("RS %.0f   PP %.0f", money[.RS], money[.PP]), i32(left), 10, 20, rl.RAYWHITE)
 
-	slot, ok := ui.selected.?
-	if !ok {
-		// Nothing selected: master upgrades
-		y: f32 = 40
-		for u in Upgrade {
-			label := fmt.ctprintf("Master %v %d: %.0f RS", u, p.levels[u], upgrade_cost(p, u))
-			if small_button({left, y, 255, 28}, label) do buy_upgrade(money, p, u)
-			y += 32
-		}
-		return
-	}
+	slot, sel := ui.selected.?
+	if !sel do return
 
 	t := &w.towers[slot]
 	if !t.active {

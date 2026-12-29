@@ -26,13 +26,13 @@ Enemy :: struct {
 	next:          int, // next waypoint
 }
 
-spawn_enemy :: proc(w: ^World, type: Enemy_Type) {
+spawn_enemy :: proc(w: ^World, type: Enemy_Type, wavemulthp, wavemultspd: f32) {
 	w.next_enemy_id += 1
 	start := w.level.path[0]
 	append(&w.enemies, Enemy{
 		id = w.next_enemy_id,
-		hp = ENEMY_STATS[type].mhp,
-		spd = ENEMY_STATS[type].mspd,
+		hp = ENEMY_STATS[type].mhp * wavemulthp,
+		spd = ENEMY_STATS[type].mspd * wavemultspd,
 		type = type,
 		pos = start,
 		prev_pos = start,
@@ -45,7 +45,7 @@ update_enemies :: proc(w: ^World, p: ^Player, money: ^Wallet, dt: f32) {
 		e.prev_pos = e.pos
 		to := w.level.path[e.next] - e.pos
 		dist := rl.Vector2Length(to)
-		step := ENEMY_STATS[e.type].mspd * dt
+		step := e.spd* dt
 		if dist > step {
 			e.pos += to / dist * step
 		} else {

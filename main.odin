@@ -40,12 +40,7 @@ main :: proc() {
 
 			accumulator += min(rl.GetFrameTime(), 0.25)
 			for accumulator >= TICK {
-				// Temporary spawner until waves work
-				spawn_timer -= TICK
-				if spawn_timer <= 0 {
-					spawn_enemy(&world, .Regular)
-					spawn_timer += SPAWN_INTERVAL
-				}
+				update_waves(&world,TICK)
 				earn(&money, &player, .RS, RS_PER_SECOND * f64(TICK))
 				update_enemies(&world, &player, &money, TICK)
 				update_towers(&world, &player, TICK)
@@ -72,6 +67,8 @@ main :: proc() {
 			draw_enemies(&world, accumulator / TICK)
 			draw_projectiles(&world)
 			rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 30, 20, rl.RAYWHITE)
+			label: cstring = level_cleared(&world) ? "Level Cleared!" : rl.TextFormat("Wave %i/%i", i32(wave_number(&world)), i32(len(world.level.wave)))
+			rl.DrawText(label, 10, 35, 20, rl.RAYWHITE)
 			draw_panel(&ui, &world, &player, &money)
 			if screen == .Paused do rl.DrawText("Paused. Esc: resume, M: menu", 10, 10, 20, rl.RAYWHITE)
 		}

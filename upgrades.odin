@@ -31,11 +31,11 @@ Node :: enum { Core, Power, Haste, Veteran, Overdrive }
 Node_Info :: struct {
 	family:    Tower_Type,
 	name:      cstring,
-	cost:      f64,         // in PP
-	requires:  Maybe(Node), // parent in the tree
-	group:     int,         // same non-zero group: pick only one
+	cost:      f64,         // Units in PP
+	requires:  Maybe(Node), // Parent
+	group:     int,
 	col, row:  int,         // where it's drawn (2 columns)
-	dmg, rate: f32,         // 0.5 means x1.5
+	dmg, rate: f32,         // +0.5 means x(1+0.5)=1.5
 }
 
 NODES := [Node]Node_Info{
@@ -71,8 +71,7 @@ tower_stats :: proc(t: Tower, p: ^Player) -> Tower_Stats {
 	s := TOWER_STATS[t.type]
 	owned := p.pp[s.family]
 
-	s.dmg *= 1 + 0.25 * f32(t.level - 1)      // tower level
-	s.dmg *= f32(multiplier(p, .Damage))      // master damage
+	s.dmg *= 1 + 0.25 * f32(t.level - 1)      // tower level    // master damage
 	for n in owned {                          // tree
 		s.dmg *= 1 + NODES[n].dmg
 		s.fr /= 1 + NODES[n].rate
