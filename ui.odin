@@ -64,7 +64,7 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 		return
 	}
 
-	if small_button({left, 40, 255, 28}, fmt.ctprintf("%v level %d -> up: %.0f RS", t.type, t.level, level_cost(t^))) {
+	if small_button({left, 40, 255, 28}, fmt.ctprintf("%v Level %d -> %d: %.0f RS", t.type, t.level, t.level+1, level_cost(t^))) {
 		level_up(money, t)
 	}
 	family := TOWER_STATS[t.type].family
@@ -72,7 +72,7 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 		y: f32 = 72
 		for stats, type in TOWER_STATS {
 			if stats.family != family || type == family do continue
-			label := fmt.ctprintf("Transmute %v: %.0f RS (lv %d)", type, stats.cost, i32(TRANSMUTE_LEVEL))
+			label := fmt.ctprintf("Transmute %v: %.0f TP (Requires Level %d)", type, stats.tpcost, stats.tplevel)
 			if small_button({left, y, 255, 28}, label) do transmute_tower(money, t, type)
 			y += 32
 		}

@@ -20,8 +20,10 @@ level_up :: proc(money: ^Wallet, t: ^Tower) {
 
 // A transmutation replaces the type, so a tower can only ever have one
 transmute_tower :: proc(money: ^Wallet, t: ^Tower, to: Tower_Type) {
-	if t.level < TRANSMUTE_LEVEL do return
-	if spend(money, .RS, TOWER_STATS[to].cost) do t.type = to
+	stats := TOWER_STATS[to]
+	if t.level < stats.tplevel do return
+	if money[.TP] < stats.tpcost do return
+	if spend(money, .TP, stats.tpcost) do t.type = to
 }
 
 // ---- PP: per family, permanent ----

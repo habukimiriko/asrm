@@ -6,7 +6,8 @@ Map :: struct {
 	mapid: string,
 	wave: []Wave,
 	path:  []rl.Vector2,
-	slots: []rl.Vector2, // tower locations, no more than MAX_SLOTS
+	slots: []rl.Vector2,
+	pool: []SpawnEntry
 }
 
 BASIC_LEVEL_1 := Map{
@@ -14,6 +15,7 @@ BASIC_LEVEL_1 := Map{
 	wave = B01_W,
 	path  = {{0, 100}, {300, 100}, {300, 350}, {800, 350}},
 	slots = {{200, 180}, {400, 270}, {600, 270}, {450, 100}, {150, 350}},
+	pool = DUMMY_POOL
 }
 
 World :: struct {
@@ -23,4 +25,5 @@ World :: struct {
 	enemies:       [dynamic]Enemy,
 	projectiles:   [dynamic]Projectile,
 	next_enemy_id: u32,
+	generated: 	   [dynamic]Cluster,
 }

@@ -24,8 +24,12 @@ draw_menu :: proc() -> (chosen: ^Map) {
 }
 
 // A fresh run: frees the old arrays and empties everything
-start_level :: proc(w: ^World, level: ^Map) {
+start_level :: proc(w: ^World, money: ^Wallet, p: ^Player, level: ^Map) {
 	delete(w.enemies)
 	delete(w.projectiles)
+	delete(w.generated)
+	money ^ = {}
+	money[.RS] = 100
+	p.pp = {}
 	w^ = {level = level}
 }

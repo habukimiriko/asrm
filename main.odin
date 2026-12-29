@@ -54,7 +54,7 @@ main :: proc() {
 		rl.BeginMode2D(camera)
 		if screen == .Menu {
 			if level := draw_menu(); level != nil {
-				start_level(&world, level)
+				start_level(&world, &money, &player, level)
 				ui = {}
 				accumulator, spawn_timer = 0, 0
 				screen = .Playing
@@ -66,7 +66,8 @@ main :: proc() {
 			draw_towers(&world)
 			draw_enemies(&world, accumulator / TICK)
 			draw_projectiles(&world)
-			rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 25, 20, rl.RAYWHITE)
+			if money[.TP] > 0 do rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f TP: %.0f", money[.RS], money[.PP], money[.TP]), 10, HEIGHT - 25, 20, rl.RAYWHITE)
+			else do rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 25, 20, rl.RAYWHITE)
 			label: cstring = level_cleared(&world) ? "Level Cleared!" : rl.TextFormat("Wave %i/%i", i32(wave_number(&world)), i32(len(world.level.wave)))
 			rl.DrawText(label, 10, 25, 20, rl.RAYWHITE)
 			draw_panel(&ui, &world, &player, &money)

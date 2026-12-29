@@ -5,26 +5,26 @@ import rl "vendor:raylib"
 PROJECTILE_SPEED :: f32(500)
 
 // Add new basic towers and their transmutations here
-Tower_Type :: enum { Basic, Rapid, Heavy }
-
-TRANSMUTE_LEVEL :: 5
+Tower_Type :: enum { Basic, Rapid, Sniper }
 
 // Closest is first, so it is the default when a tower type says nothing
 Targeting :: enum { Closest, First, Boss, Excluded }
 
 Tower_Stats :: struct {
 	family: Tower_Type, // a basic tower is its own family
-	cost: f64, // RS to build, or to transmute into
+	cost: f64, // Resource Cost
 	dmg: f32,
 	fr: f32,
 	color: rl.Color,
 	targeting: Targeting,
+	tpcost: f64, // Transmute Cost
+	tplevel: int // Transmute Level
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
 	.Basic = {family = .Basic, cost = 50, dmg = 20, fr = 0.5, color = rl.BLUE},
-	.Rapid = {family = .Basic, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE},
-	.Heavy = {family = .Basic, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, targeting = .Boss},
+	.Rapid = {family = .Basic, cost = 100, dmg = 12, fr = 0.2, color = rl.SKYBLUE, tpcost = 1, tplevel = 5},
+	.Sniper = {family = .Basic, cost = 100, dmg = 80, fr = 1.5, color = rl.DARKBLUE, tpcost = 1, tplevel = 5, targeting = .Boss},
 }
 
 // No position: tower i sits at level.slots[i]
