@@ -2,7 +2,7 @@ package main
 import "core:fmt"
 import rl "vendor:raylib"
 
-Enemy_Type :: enum { Regular, Miniboss }
+Enemy_Type :: enum { Regular, Miniboss, Boss, Speed, Tank, Immune}
 
 Enemy_Stats :: struct {
 	mhp:  f32,
@@ -14,7 +14,12 @@ Enemy_Stats :: struct {
 
 ENEMY_STATS := [Enemy_Type]Enemy_Stats{
 	.Regular  = {mhp = 100, mspd = 30,  pres = 0, qres = 0, color = rl.WHITE},
-	.Miniboss = {mhp = 1000, mspd = 20,  pres = 0.2, qres = 0.2, color = rl.RED}
+	.Miniboss = {mhp = 1000, mspd = 20,  pres = 0.2, qres = 0.2, color = rl.RED},
+	.Boss = {mhp = 2500, mspd = 15,  pres = 0.3, qres = 0.3, color = rl.DARKPURPLE},
+	.Speed  = {mhp = 100, mspd = 30,  pres = 0, qres = 0, color = rl.Color{200,200,255,255}},
+	.Tank = {mhp = 1000, mspd = 20,  pres = 0.2, qres = 0.2, color = rl.Color{200,255,200,255}},
+	.Immune = {mhp = 2500, mspd = 15,  pres = 0.3, qres = 0.3, color = rl.Color{255,200,200,255}}
+
 }
 
 Enemy :: struct {

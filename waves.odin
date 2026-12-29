@@ -2,7 +2,7 @@ package main
 
 // A level is a list of waves and a wave is a list of clusters
 
-HP_PER_WAVE :: f32(0.15) // +15% enemy hp per wave number
+HP_PER_WAVE :: f32(0.2) // +15% enemy hp per wave number
 
 Cluster :: struct {
 	type:  Enemy_Type,
@@ -13,7 +13,7 @@ Cluster :: struct {
 
 Wave :: struct {
 	clusters:         []Cluster,
-	hp_mult, spd_mult: f32, // leave out for normal (1x)
+	hp_mult, spd_mult: f32,
 }
 
 // Progress through the level. All zeroes means the very start.
@@ -25,17 +25,63 @@ WaveState :: struct {
 B01_W := []Wave{
 	// W1
 	{clusters = {
-		{type = .Regular, count = 5, delay = 5, gap = 1.5},
+		{type = .Regular, count = 20, delay = 5, gap = 2},
 	}},
 	// W2
 	{clusters = {
-		{type = .Regular, count = 6, delay = 5, gap = 1.2},
-		{type = .Regular, count = 4, delay = 4, gap = 0.5},
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
 	}},
 	// W3
 	{hp_mult = 1.2, clusters = {
-		{type = .Regular,  count = 8, delay = 5, gap = 1},
-		{type = .Miniboss, count = 1, delay = 3},
+		{type = .Regular, count = 20, delay = 5, gap = 2},
+	}},
+	// W4
+	{hp_mult = 1.2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W5
+	{hp_mult = 1.2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Boss, count = 1, delay = 4}
+	}},
+	// W6
+	{hp_mult = 1.5, clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 2},
+	}},
+	// W7
+	{hp_mult = 1.5, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W8
+	{hp_mult = 1.8, clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 2},
+	}},
+	// W9
+	{hp_mult = 1.8, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W10
+	{hp_mult = 2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 2},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Boss, count = 1, delay = 4}
 	}},
 }
 

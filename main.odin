@@ -66,9 +66,9 @@ main :: proc() {
 			draw_towers(&world)
 			draw_enemies(&world, accumulator / TICK)
 			draw_projectiles(&world)
-			rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 30, 20, rl.RAYWHITE)
+			rl.DrawText(rl.TextFormat("RS: %.0f  PP: %.0f", money[.RS], money[.PP]), 10, HEIGHT - 25, 20, rl.RAYWHITE)
 			label: cstring = level_cleared(&world) ? "Level Cleared!" : rl.TextFormat("Wave %i/%i", i32(wave_number(&world)), i32(len(world.level.wave)))
-			rl.DrawText(label, 10, 35, 20, rl.RAYWHITE)
+			rl.DrawText(label, 10, 25, 20, rl.RAYWHITE)
 			draw_panel(&ui, &world, &player, &money)
 			if screen == .Paused do rl.DrawText("Paused. Esc: resume, M: menu", 10, 10, 20, rl.RAYWHITE)
 		}
