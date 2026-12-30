@@ -94,9 +94,165 @@ B01_W := []Wave{
 	}},
 }
 
+B02_W := []Wave{
+	// W1
+	{clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 1},
+	}},
+	// W2
+	{clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W3
+	{hp_mult = 1.2, clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 1},
+	}},
+	// W4
+	{hp_mult = 1.2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W5
+	{hp_mult = 1.2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Boss, count = 1, delay = 4}
+	}},
+	// W6
+	{hp_mult = 1.5, clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 1},
+	}},
+	// W7
+	{hp_mult = 1.5, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W8
+	{hp_mult = 1.8, clusters = {
+		{type = .Regular, count = 20, delay = 5, gap = 1},
+	}},
+	// W9
+	{hp_mult = 1.8, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+	}},
+	// W10
+	{hp_mult = 2, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Regular, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},
+		{type = .Boss, count = 1, delay = 4}
+	}},
+	// W11
+	{hp_mult = 3, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 1},
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 1, delay = 4},}
+	}},
+	// W12
+	{hp_mult = 3, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+	}},
+	// W13
+	{hp_mult = 4, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+	}},
+	// W14
+	{hp_mult = 4, clusters = {
+		{type = .Regular, count = 4, delay = 5, gap = 1},
+		{type = .Speed, count = 1, delay = 1},
+		{type = .Tank, count = 1, delay = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 2, delay = 4, gap = 2},
+		{type = .Regular, count = 4, delay = 5, gap = 1},
+		{type = .Speed, count = 1, delay = 1},
+		{type = .Tank, count = 1, delay = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 2, delay = 4, gap = 2},
+	}},
+	// W15
+	{hp_mult = 4, clusters = {
+		{type = .Regular, count = 3, delay = 5, gap = 1},
+		{type = .Speed, count = 3, delay = 1, gap = 1},
+		{type = .Tank, count = 3, delay = 1, gap = 1},
+		{type = .Miniboss, count = 3, delay = 4, gap = 1},
+		{type = .Regular, count = 3, delay = 5, gap = 1},
+		{type = .Speed, count = 3, delay = 1, gap = 1},
+		{type = .Tank, count = 3, delay = 1, gap = 1},
+		{type = .Miniboss, count = 2, delay = 4, gap = 1},
+		{type = .Boss, count = 2, delay = 4, gap = 3},
+	}},
+	// W16
+	{hp_mult = 5, clusters = {
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+		{type = .Regular, count = 9, delay = 5, gap = 1},
+		{type = .Miniboss, count = 2, delay = 1, gap = 1},
+	}},
+	// W17
+	{hp_mult = 5, clusters = {
+		{type = .Regular, count = 2, delay = 5, gap = 1},
+		{type = .Speed, count = 2, delay = 1, gap = 1},
+		{type = .Tank, count = 2, delay = 1, gap = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 3, delay = 4, gap = 1},
+		{type = .Regular, count = 2, delay = 5, gap = 1},
+		{type = .Speed, count = 2, delay = 1, gap = 1},
+		{type = .Tank, count = 2, delay = 1, gap = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 3, delay = 4, gap = 1},
+	}},
+	// W18
+	{hp_mult = 5, clusters = {
+		{type = .Speed, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 3, delay = 1, gap = 1},
+		{type = .Speed, count = 9, delay = 4, gap = 1},
+		{type = .Miniboss, count = 3, delay = 1, gap = 1},
+	}},
+	// W19
+	{hp_mult = 5, clusters = {
+		{type = .Tank, count = 9, delay = 1, gap = 1},
+		{type = .Miniboss, count = 3, delay = 1, gap = 1},
+		{type = .Tank, count = 9, delay = 4, gap = 1},
+		{type = .Miniboss, count = 3, delay = 1, gap = 1},
+	}},
+	// W20
+	{hp_mult = 6, clusters = {
+		{type = .Tank, count = 3, delay = 1, gap = 1},
+		{type = .Speed, count = 3, delay = 1, gap = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 4, delay = 4, gap = 3},
+		{type = .Tank, count = 3, delay = 1, gap = 1},
+		{type = .Speed, count = 3, delay = 1, gap = 1},
+		{type = .Regular, count = 3, delay = 0, gap = 1},
+		{type = .Miniboss, count = 5, delay = 4, gap = 2},
+		{type = .Boss, count = 2, delay = 4, gap = 5},
+	}},
+}
+
 DUMMY_POOL :=[]SpawnEntry{
 	{type = .Regular, weight = 999, cost = 999}
 }
+
 ENDLESS_POOL :=[]SpawnEntry{
 	{type = .Regular, weight = 15, cost = 1},
 	{type = .Speed, weight = 5, cost = 3},

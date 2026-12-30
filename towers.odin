@@ -5,7 +5,7 @@ import "core:math/rand"
 PROJECTILE_SPEED :: f32(500)
 BASE_CC :: f32(0.05)
 CRIT_DAMAGE :: f32(0.5) // WIP for Achievement Scaling
-BURST_GAP :: f32(0.08) // seconds between shots in a multishot
+BURST_GAP :: f32(0.03) // seconds between shots in a multishot
 
 // Add new basic towers and their transmutations here
 Tower_Type :: enum { Basic, Rapid, Sniper, Gatling }

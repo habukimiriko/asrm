@@ -18,6 +18,14 @@ BASIC_LEVEL_1 := Map{
 	pool = DUMMY_POOL
 }
 
+BASIC_LEVEL_2 := Map{
+	mapid = "b02",
+	wave = B02_W,
+	path  = {{0, 100}, {600, 100}, {600, 350}, {200, 350}, {200, 500}, {800,500}},
+	slots = {{200, 180}, {200, 600}, {400, 270}, {650, 270}, {450, 100}, {150, 350}, {400, 200}, {200,200}},
+	pool = DUMMY_POOL
+}
+
 TEST_LEVEL := Map{
 	mapid = "test",
 	wave = B01_W,

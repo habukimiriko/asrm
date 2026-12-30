@@ -3,7 +3,7 @@ package main
 import rl "vendor:raylib"
 
 // Add new maps here and they show up in the menu
-LEVELS := [?]^Map{&BASIC_LEVEL_1, &TEST_LEVEL}
+LEVELS := [?]^Map{&BASIC_LEVEL_1, &BASIC_LEVEL_2, &TEST_LEVEL}
 
 // Draws a button and reports whether it was clicked this frame
 button :: proc(rect: rl.Rectangle, label: cstring) -> bool {
