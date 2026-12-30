@@ -39,6 +39,7 @@ Node_Info :: struct {
 	dmg, rate: f32,         // 0.5 means x1.5
 	m: i32,            // shots per burst
 	group: int,        // same non-zero group: buying one locks the rest
+	crit: f32,
 }
 
 NODES := [Node]Node_Info{
@@ -46,9 +47,9 @@ NODES := [Node]Node_Info{
 	.BA_DMG2    = {tower = .Basic, name = "Damage II", after = .BA_DMG1 , cost = 25, dir = .Left, dmg = 0.5},
 	.BA_DMG3    = {tower = .Basic, name = "Damage III", after = .BA_DMG2 , cost = 50, dir = .Left, dmg = 0.5},
 	.BA_DMG4    = {tower = .Basic, name = "Damage IV", after = .BA_DMG3 , cost = 75, dir = .Left, dmg = 0.5},
-	.BA_CR1     = {tower = .Basic, name = "Crit Rate I", after = .BA_DMG1 , cost = 10, dir = .Up},
-	.BA_CR2     = {tower = .Basic, name = "Crit Rate II", after = .BA_CR1 , cost = 25, dir = .Up},
-	.BA_CR3     = {tower = .Basic, name = "Crit Rate III", after = .BA_CR2 , cost = 50, dir = .Up},
+	.BA_CR1     = {tower = .Basic, name = "Crit Rate I", after = .BA_DMG1 , cost = 10, dir = .Up, crit = 2.5},
+	.BA_CR2     = {tower = .Basic, name = "Crit Rate II", after = .BA_CR1 , cost = 25, dir = .Up, crit = 2.5},
+	.BA_CR3     = {tower = .Basic, name = "Crit Rate III", after = .BA_CR2 , cost = 50, dir = .Up, crit = 2.5},
 	.BA_DS      = {tower = .Basic, name = "Double Shot" , cost = 25, dir = .Right, m = 2},
 	.BA_TS      = {tower = .Basic, name = "Triple Shot", after = .BA_DS , cost = 75, dir = .Right, m = 3},
 	.BA_QS      = {tower = .Basic, name = "Quadriple Shot", after = .BA_TS , cost = 125, dir = .Right, m = 4},
@@ -87,12 +88,14 @@ buy_node :: proc(money: ^Wallet, p: ^Player, n: Node) {
 tower_stats :: proc(t: Tower, p: ^Player) -> Tower_Stats {
 	s := TOWER_STATS[t.type]
 	s.dmg *= 1 + 0.25 * f32(t.level - 1) // tower level
+	s.cc += BASE_CC
 
 	// Everything bought for this type stacks
 	for n in p.pp[t.type] {
 		s.dmg *= 1 + NODES[n].dmg
 		s.fr /= 1 + NODES[n].rate
 		s.ms = max(s.ms, NODES[n].m)
+		s.cc += NODES[n].crit
 		special_buff(t, n, &s)
 	}
 	return s

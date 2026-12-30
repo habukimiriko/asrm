@@ -9,7 +9,7 @@ HEIGHT :: 450
 PANEL_W :: 300
 TAB_W :: 24
 
-Tab :: enum { PP, Transmute }
+Tab :: enum { PP, Transmute, Info}
 
 UI :: struct {
 	open:     bool,
@@ -70,13 +70,16 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	if small_button({left, 40, 255, 28}, fmt.ctprintf("%v Level %d -> %d: %.0f RS", t.type, t.level, t.level+1, level_cost(t^))) {
 		level_up(money, t)
 	}
-	if small_button({left, 74, 125, 28}, "PP tree", ui.tab == .PP ? rl.DARKBLUE : rl.DARKGRAY) do ui.tab = .PP
-	if small_button({left + 130, 74, 125, 28}, "Transmute", ui.tab == .Transmute ? rl.DARKBLUE : rl.DARKGRAY) do ui.tab = .Transmute
-
+	tab_names := [Tab]cstring{.PP = "PP tree", .Transmute = "Transmute", .Info = "Info"}
+	for name, tab in tab_names {
+    rect := rl.Rectangle{left + f32(int(tab)) * 86, 74, 83, 28}
+    if small_button(rect, name, ui.tab == tab ? rl.DARKBLUE : rl.DARKGRAY) do ui.tab = tab
+	}
 	center := rl.Vector2{x + TAB_W + 136, 275}
 	switch ui.tab {
 	case .PP:        draw_pp_tree(p, money, t.type, center)
 	case .Transmute: draw_transmute_tree(money, t, center)
+	case .Info:      draw_info(t^, p, {left, 116})
 	}
 }
 
@@ -136,4 +139,34 @@ draw_transmute_tree :: proc(money: ^Wallet, t: ^Tower, center: rl.Vector2) {
 			return
 		}
 	}
+}
+draw_info :: proc(t: Tower, p: ^Player, pos: rl.Vector2) {
+    s := tower_stats(t, p) // the same numbers the tower shoots with
+    shots := max(s.ms, 1)
+    // Average damage per second, counting crits and bursts
+    cycle := max(s.fr, f32(shots) * BURST_GAP)
+    dps := s.dmg * f32(shots) * (1 + s.cc* CRIT_DAMAGE) / cycle
+
+    lines := [?]cstring{
+        fmt.ctprintf("%v (Level %d)", t.type, t.level),
+        fmt.ctprintf("Damage: %.1f", s.dmg),
+        fmt.ctprintf("Fire Rate: %.2f s", s.fr),
+        fmt.ctprintf("Shots per fire: %d", shots),
+        fmt.ctprintf("Crit Chance: %.1f%%", s.cc * 100),
+        fmt.ctprintf("Crit Damage: +%.0f%%", CRIT_DAMAGE * 100),
+        fmt.ctprintf("Average DPS: %.1f", dps),
+        fmt.ctprintf("Targeting: %v", s.targeting),
+    }
+    for line, i in lines {
+        rl.DrawText(line, i32(pos.x), i32(pos.y) + i32(i) * 26, 20, rl.RAYWHITE)
+    }
+
+    // Upgrades that apply to this tower type
+    y := i32(pos.y) + i32(len(lines)) * 26 + 6
+    x := i32(pos.x)
+    i: i32
+    for n in p.pp[t.type] {
+        rl.DrawText(NODES[n].name, x + (i % 2) * 130, y + (i / 2) * 14, 10, rl.GRAY)
+        i += 1
+    }
 }

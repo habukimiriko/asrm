@@ -1,7 +1,10 @@
 package main
 import rl "vendor:raylib"
+import "core:math/rand"
 
 PROJECTILE_SPEED :: f32(500)
+BASE_CC :: f32(0.05)
+CRIT_DAMAGE :: f32(0.5) // WIP for Achievement Scaling
 BURST_GAP :: f32(0.08) // seconds between shots in a multishot
 
 // Add new basic towers and their transmutations here
@@ -23,7 +26,8 @@ Tower_Stats :: struct {
 	targeting: Targeting,
 	tpcost: f64, // Transmute Cost
 	tplevel: int, // Transmute Level
-	ms: i32
+	ms: i32,
+	cc: f32,
 }
 
 TOWER_STATS := [Tower_Type]Tower_Stats{
@@ -46,8 +50,9 @@ Tower :: struct {
 Projectile :: struct {
 	slot:      int,
 	type:      Tower_Type,
-	pspd: f32,
+	pspd:      f32,
 	target_id: u32,
+	crit:      bool,
 	dmg:       f32, // fixed when fired
 }
 
@@ -76,7 +81,9 @@ update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
 			t.burst_left = 0
 			continue
 		}
-		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
+		crit := rand.float32() < stats.cc
+		dmg := crit ? stats.dmg * (1 + CRIT_DAMAGE) : stats.dmg
+		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = dmg, crit = crit})
 
 		if t.burst_left > 0 {
 			t.burst_left -= 1
@@ -152,6 +159,6 @@ draw_projectiles :: proc(w: ^World) {
 	for p in w.projectiles {
 		target := find_enemy(w, p.target_id)
 		if target == nil do continue
-		rl.DrawCircleV(projectile_pos(w, p, target.pos), 3, rl.WHITE)
+		rl.DrawCircleV(projectile_pos(w, p, target.pos), p.crit ? 3 : 3, p.crit ? rl.ORANGE : rl.WHITE)
 	}
 }
