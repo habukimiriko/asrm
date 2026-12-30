@@ -80,7 +80,7 @@ draw_panel :: proc(ui: ^UI, w: ^World, p: ^Player, money: ^Wallet) {
 	}
 }
 
-BOX :: rl.Vector2{72, 44}
+BOX :: rl.Vector2{76, 44}
 DIR_VEC := [Dir]rl.Vector2{.Up = {0, -1}, .Right = {1, 0}, .Down = {0, 1}, .Left = {-1, 0}}
 
 tree_box :: proc(center: rl.Vector2, title, detail: cstring, color: rl.Color) -> bool {
@@ -109,15 +109,16 @@ tree_choice :: proc(center: rl.Vector2, dir: Dir, title, detail: cstring, ready:
 }
 
 draw_pp_tree :: proc(p: ^Player, money: ^Wallet, type: Tower_Type, center: rl.Vector2) {
-	name := fmt.ctprintf("%v", type)
-	if at, ok := p.pp_at[type].?; ok do name = NODES[at].name
-	tree_box(center, name, fmt.ctprintf("%v", type), rl.DARKBLUE)
+	tree_box(center, fmt.ctprintf("%v", type), fmt.ctprintf("%d owned", card(p.pp[type])), rl.DARKBLUE)
 
+	// One box per side: the first thing you can buy in that direction
+	used: [Dir]bool
 	for info, n in NODES {
-		if !is_choice(p, type, n) do continue
+		if used[info.dir] || !is_choice(p, type, n) do continue
+		used[info.dir] = true
 		if tree_choice(center, info.dir, info.name, fmt.ctprintf("%.0f PP", info.cost), money[.PP] >= info.cost) {
 			buy_node(money, p, n)
-			return // Redraws Next Frame
+			return // redraws next frame
 		}
 	}
 }

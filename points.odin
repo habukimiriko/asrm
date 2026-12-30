@@ -1,7 +1,5 @@
 package main
 
-import "core:math"
-
 Screen :: enum { Menu, Level_Select, Playing, Paused }
 
 Currency :: enum { RS, AP, PP, TP, FP }
@@ -10,7 +8,7 @@ Currency :: enum { RS, AP, PP, TP, FP }
 Player :: struct {
 	achievements: int,
 	unlocks: int,
-	pp_at:           [Tower_Type]Maybe(Node), // tree, indexed by family
+	pp:           [Tower_Type]bit_set[Node], // bought nodes, per tower type
 }
 
 // Indexed by currency, owned by main

@@ -49,7 +49,7 @@ start_level :: proc(w: ^World, money: ^Wallet, p: ^Player, level: ^Map) {
 	delete(w.generated)
 	money ^ = {}
 	money[.RS] = 100
-	p.pp_at = {}
+	p.pp = {}
 	w^ = {level = level}
 	if w.level.mapid == "test" {
 	money[.RS] = 1000000

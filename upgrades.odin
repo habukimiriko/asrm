@@ -37,10 +37,11 @@ Node_Info :: struct {
 	after:     Maybe(Node),
 	dir:       Dir,
 	dmg, rate: f32,         // 0.5 means x1.5
-	m: i32
+	m: i32,            // shots per burst
+	group: int,        // same non-zero group: buying one locks the rest
 }
 
-NODES := #partial[Node]Node_Info{
+NODES := [Node]Node_Info{
 	.BA_DMG1    = {tower = .Basic, name = "Damage I", cost = 10, dir = .Left, dmg = 0.5},
 	.BA_DMG2    = {tower = .Basic, name = "Damage II", after = .BA_DMG1 , cost = 25, dir = .Left, dmg = 0.5},
 	.BA_DMG3    = {tower = .Basic, name = "Damage III", after = .BA_DMG2 , cost = 50, dir = .Left, dmg = 0.5},
@@ -55,19 +56,30 @@ NODES := #partial[Node]Node_Info{
 	.BA_FR2     = {tower = .Basic, name = "Fire Rate II", after = .BA_FR1 , cost = 40, dir = .Down, rate = 0.25},
 	.BA_FR3     = {tower = .Basic, name = "Fire Rate III", after = .BA_FR2 , cost = 80, dir = .Down, rate = 0.25},
 	.BA_FR4     = {tower = .Basic, name = "Fire Rate IV", after = .BA_FR3 , cost = 160, dir = .Down, rate = 0.25},
-
+	.SN_DMG1    = {tower = .Sniper, name = "Damage I", cost = 10, dir = .Left, dmg = 0.5},
 }
 
-// Can this node be picked right now?
+excluded :: proc(owned: bit_set[Node], n: Node) -> bool {
+	if NODES[n].group == 0 do return false
+	for other in owned {
+		if other != n && NODES[other].tower == NODES[n].tower && NODES[other].group == NODES[n].group do return true
+	}
+	return false
+}
+
+// Can this node be bought right now?
 is_choice :: proc(p: ^Player, type: Tower_Type, n: Node) -> bool {
-	return NODES[n].tower == type && NODES[n].after == p.pp_at[type]
+	info := NODES[n]
+	owned := p.pp[type]
+	if info.tower != type || n in owned || excluded(owned, n) do return false
+	parent, has_parent := info.after.?
+	return !has_parent || parent in owned
 }
 
-// The bought node becomes the new centre, so there's no going back
 buy_node :: proc(money: ^Wallet, p: ^Player, n: Node) {
 	type := NODES[n].tower
 	if !is_choice(p, type, n) do return
-	if spend(money, .PP, NODES[n].cost) do p.pp_at[type] = n
+	if spend(money, .PP, NODES[n].cost) do p.pp[type] += {n}
 }
 
 // ---- Every buff is its own multiplier ----
@@ -76,14 +88,12 @@ tower_stats :: proc(t: Tower, p: ^Player) -> Tower_Stats {
 	s := TOWER_STATS[t.type]
 	s.dmg *= 1 + 0.25 * f32(t.level - 1) // tower level
 
-	// Walk back along the path that was bought for this type
-	for at := p.pp_at[t.type]; at != nil; {
-		n := at.?
+	// Everything bought for this type stacks
+	for n in p.pp[t.type] {
 		s.dmg *= 1 + NODES[n].dmg
 		s.fr /= 1 + NODES[n].rate
 		s.ms = max(s.ms, NODES[n].m)
 		special_buff(t, n, &s)
-		at = NODES[n].after
 	}
 	return s
 }

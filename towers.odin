@@ -1,9 +1,8 @@
 package main
-import "core:time"
-import "core:fmt"
 import rl "vendor:raylib"
 
 PROJECTILE_SPEED :: f32(500)
+BURST_GAP :: f32(0.08) // seconds between shots in a multishot
 
 // Add new basic towers and their transmutations here
 Tower_Type :: enum { Basic, Rapid, Sniper, Gatling }
@@ -41,6 +40,7 @@ Tower :: struct {
 	time_left: f32,
 	level:     int,
 	burst_left: i32,
+	burst_wait: f32,
 }
 
 Projectile :: struct {
@@ -60,27 +60,31 @@ place_tower :: proc(w: ^World, money: ^Wallet, slot: int, type: Tower_Type) {
 update_towers :: proc(w: ^World, p: ^Player, dt: f32) {
 	for &t, slot in w.towers {
 		if !t.active do continue
-		if t.burst_left > 0 {
-			stats := tower_stats(t, p)
-			id, found := find_target(w, w.level.slots[slot], stats)
-			if found {
-				append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
-		}
-		t.burst_left -= 1
-		fmt.println("Current bl:", t.burst_left )
-		continue
-	}
-
 		t.time_left = max(t.time_left - dt, 0)
-		if t.time_left > 0 do continue
+
+		if t.burst_left > 0 {
+			// Mid-burst: wait for the gap, not the cooldown
+			t.burst_wait -= dt
+			if t.burst_wait > 0 do continue
+		} else if t.time_left > 0 {
+			continue
+		}
 
 		stats := tower_stats(t, p)
 		id, found := find_target(w, w.level.slots[slot], stats)
-		if !found do continue
+		if !found {
+			t.burst_left = 0
+			continue
+		}
 		append(&w.projectiles, Projectile{slot = slot, type = t.type, target_id = id, dmg = stats.dmg})
-		t.burst_left = max(stats.ms - 1, 0)
-		fmt.println("Current ms:", stats.ms )
-		t.time_left = stats.fr
+
+		if t.burst_left > 0 {
+			t.burst_left -= 1
+		} else {
+			t.burst_left = max(stats.ms - 1, 0)
+			t.time_left = stats.fr
+		}
+		t.burst_wait = BURST_GAP
 	}
 }
 
